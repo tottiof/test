@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Avent Running — @tomXrun</title>
+
+    <!-- Balises iOS Web App / Écran d'accueil Mode Application Plein Écran -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Avent Running">
+    <meta name="theme-color" content="#071912">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23071912'/%3E%3Crect x='36' y='64' width='108' height='84' rx='14' fill='%23991b1b' stroke='%23fcd34d' stroke-width='4'/%3E%3Crect x='28' y='48' width='124' height='24' rx='8' fill='%23b91c1c' stroke='%23fcd34d' stroke-width='4'/%3E%3Crect x='82' y='48' width='16' height='100' fill='%23fcd34d'/%3E%3Ccircle cx='72' cy='38' r='12' fill='none' stroke='%23fcd34d' stroke-width='6'/%3E%3Ccircle cx='108' cy='38' r='12' fill='none' stroke='%23fcd34d' stroke-width='6'/%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                        athletic: ['Bebas Neue', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        pineDeep: '#071912',
+                        pineCard: '#0d2b20',
+                        pineLight: '#15382a',
+                        xmasGold: '#f5c84c',
+                        xmasGoldBright: '#fde047',
+                        xmasCrimson: '#991b1b',
+                        xmasRuby: '#d92b3a',
+                        xmasEmerald: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #030a07;
+            color: #f8fafc;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Fond Studio Nuit d'Hiver */
+        .winter-backdrop {
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 55%),
+                radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.14), transparent 60%),
+                linear-gradient(180deg, #06140e 0%, #0a2218 100%);
+        }
+
+        /* Cadre Mobile Vertical 9:16 */
+        #app-frame {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: linear-gradient(180deg, #06140e 0%, #0c2419 52%, #06140e 100%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        @media (min-width: 480px) {
+            body {
+                padding: 16px;
+            }
+            #app-frame {
+                min-height: 820px;
+                height: 855px;
+                max-height: 95vh;
+                border-radius: 36px;
+                border: 2px solid rgba(245, 158, 11, 0.35);
+                box-shadow:
+                    0 28px 80px rgba(0, 0, 0, 0.92),
+                    0 0 40px rgba(245, 158, 11, 0.14);
+            }
+        }
+
+        /* Guirlande Lumineuse Scintillante */
+        @keyframes bulbTwinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.22); }
+        }
+
+        .fairy-bulb {
+            animation: bulbTwinkle 2.1s infinite ease-in-out;
+        }
+
+        /* Grille 4x6 des 24 Cases */
+        #calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+        }
+
+        /* Case Cadeau de Noël */
+        .gift-tile {
+            aspect-ratio: 1 / 1.03;
+            min-height: 68px;
+            border-radius: 16px;
+            background: linear-gradient(155deg, #123326 0%, #0a1f17 100%);
+            border: 1.5px solid rgba(245, 158, 11, 0.32);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.42);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Variante Cadeau Rouge Rubis */
+        .gift-tile-closed.gift-ruby {
+            background: linear-gradient(155deg, #991b1b 0%, #450a0a 100%);
+            border-color: rgba(245, 158, 11, 0.42);
+        }
+
+        /* Rubans Dorés Croisés sur les Paquets Fermés */
+        .gift-tile-closed::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 6px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, rgba(252, 211, 77, 0.34), rgba(245, 158, 11, 0.14));
+            pointer-events: none;
+        }
+
+        .gift-tile-closed::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 6px;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, rgba(252, 211, 77, 0.34), rgba(245, 158, 11, 0.14));
+            pointer-events: none;
+        }
+
+        /* Rebord Enneigé */
+        .snow-cap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0.88) 100%);
+            border-radius: 999px;
+            opacity: 0.74;
+            pointer-events: none;
+        }
+
+        .gift-tile:hover {
+            transform: translateY(-2px) scale(1.03);
+            border-color: rgba(252, 211, 77, 0.85);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        .gift-tile:active {
+            transform: scale(0.93);
+        }
+
+        /* Bordure Dorée Brillante Case #24 */
+        .gift-tile-day24 {
+            border: 2px solid #fcd34d !important;
+            box-shadow:
+                inset 0 0 14px rgba(245, 158, 11, 0.42),
+                0 0 18px rgba(245, 158, 11, 0.38);
+        }
+
+        /* États des Cases Ouvertes par Difficulté */
+        .gift-opened-easy {
+            background: linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, #081c15 100%);
+            border: 1.5px solid rgba(52, 211, 153, 0.7);
+        }
+
+        .gift-opened-medium {
+            background: linear-gradient(155deg, rgba(245, 158, 11, 0.28) 0%, #211807 100%);
+            border: 1.5px solid rgba(252, 211, 77, 0.75);
+        }
+
+        .gift-opened-hard {
+            background: linear-gradient(155deg, rgba(225, 29, 72, 0.32) 0%, #240810 100%);
+            border: 1.5px solid rgba(251, 113, 133, 0.75);
+        }
+
+        /* Tremblement 3D du Paquet Cadeau */
+        @keyframes giftShakeFestive {
+            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            15% { transform: translate(-6px, -2px) rotate(-3.5deg) scale(1.03); }
+            30% { transform: translate(6px, 2px) rotate(3.5deg) scale(1.05); }
+            45% { transform: translate(-7px, 1px) rotate(-3deg) scale(1.04); }
+            60% { transform: translate(7px, -2px) rotate(3deg) scale(1.06); }
+            75% { transform: translate(-5px, 2px) rotate(-2deg) scale(1.04); }
+            90% { transform: translate(5px, -1px) rotate(2deg) scale(1.03); }
+        }
+
+        .animate-gift-shake {
+            animation: giftShakeFestive 0.25s infinite linear;
+        }
+
+        /* Envol du Couvercle */
+        @keyframes lidFlyOff {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-150px) rotate(-30deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        .animate-lid-fly {
+            animation: lidFlyOff 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Impact Caméra */
+        @keyframes screenImpactShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-6px, 4px); }
+            40% { transform: translate(6px, -4px); }
+            60% { transform: translate(-4px, -3px); }
+            80% { transform: translate(4px, 3px); }
+        }
+
+        .animate-screen-shake {
+            animation: screenImpactShake 0.35s ease-out;
+        }
+
+        /* Révélation 3D de la Carte Défi */
+        @keyframes cardFlip3D {
+            0% {
+                opacity: 0;
+                transform: perspective(1000px) scale(0.35) rotateY(-95deg) translateY(35px);
+            }
+            55% {
+                opacity: 1;
+                transform: perspective(1000px) scale(1.04) rotateY(8deg) translateY(-4px);
+            }
+            80% {
+                transform: perspective(1000px) scale(0.99) rotateY(-3deg) translateY(0);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1000px) scale(1) rotateY(0deg) translateY(0);
+            }
+        }
+
+        .animate-card-reveal {
+            animation: cardFlip3D 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Flash Doré */
+        @keyframes goldFlashBurst {
+            0% { opacity: 0.9; }
+            100% { opacity: 0; }
+        }
+
+        .animate-gold-flash {
+            animation: goldFlashBurst 0.48s ease-out forwards;
+        }
+
+        /* Auras Néon par Difficulté */
+        .aura-easy {
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.75), 0 0 22px rgba(245, 158, 11, 0.45) !important;
+        }
+        .aura-medium {
+            box-shadow: 0 0 55px rgba(245, 158, 11, 0.85), 0 0 25px rgba(252, 211, 77, 0.55) !important;
+        }
+        .aura-hard {
+            box-shadow: 0 0 60px rgba(225, 29, 72, 0.85), 0 0 25px rgba(245, 158, 11, 0.5) !important;
+        }
+
+        /* Mode Capture 9:16 Épuré */
+        .capture-mode-active .hide-in-capture {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+<body class="winter-backdrop select-none">
+
+    <!-- Cadre Principal 9:16 -->
+    <div id="app-frame">
+
+        <!-- Canvas Flocons de Neige & Confettis -->
+        <canvas id="fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+        <!-- Calque Flash Doré -->
+        <div id="flash-layer" class="absolute inset-0 bg-gradient-to-b from-xmasGoldBright via-white to-xmasGold pointer-events-none opacity-0 z-50"></div>
+
+        <!-- Notification Toast Discrète -->
+        <div id="toast-banner" class="absolute top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-pineDeep/95 border border-xmasGold/70 text-xmasGoldBright font-mono text-[11px] font-extrabold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+            Copié !
+        </div>
+
+        <!-- Guirlande Lumineuse Scintillante -->
+        <div id="fairy-lights-bar" class="relative z-10 px-4 pt-2.5 flex items-center justify-between pointer-events-none"></div>
+
+        <!-- En-tête Compact & Tableau de Progression -->
+        <header class="relative z-10 px-4 pt-1.5 pb-2">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-xmasGold/15 border border-xmasGold/45 font-mono text-[10px] font-extrabold text-xmasGoldBright tracking-tight">
+                            @tomXrun
+                        </span>
+                        <span class="px-2 py-0.5 rounded-md bg-xmasCrimson/40 border border-xmasRuby/50 font-mono text-[10px] font-bold text-rose-200">
+                            ❄️ ÉDITION NOËL
+                        </span>
+                    </div>
+                    <h1 class="font-athletic text-[22px] sm:text-[24px] tracking-wide text-white leading-tight mt-1">
+                        🎄 AVENT RUNNING • <span class="text-xmasGoldBright">@tomXrun</span>
+                    </h1>
+                </div>
+
+                <!-- Boutons Utilitaires (Son + Capture 9:16 + Restart sécurisé) -->
+                <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+                    <button id="btn-sound" type="button" onclick="toggleSound()" title="Bruitages de Noël ON/OFF"
+                        class="p-2 rounded-xl bg-pineCard/95 border border-xmasGold/30 hover:border-xmasGold/70 text-xmasGoldBright transition cursor-pointer flex items-center justify-center hide-in-capture">
+                        <svg id="svg-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <svg id="svg-sound-off" class="w-4 h-4 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+
+                    <button id="btn-capture" type="button" onclick="toggleCaptureMode()" title="Mode Capture 9:16"
+                        class="px-2.5 py-2 rounded-xl bg-pineCard/95 border border-xmasGold/30 hover:border-xmasGold/70 font-mono text-[10px] font-extrabold text-slate-100 flex items-center gap-1 transition cursor-pointer">
+                        <span id="rec-dot" class="w-2 h-2 rounded-full bg-xmasRuby"></span>
+                        <span id="capture-label">9:16</span>
+                    </button>
+
+                    <button id="btn-header-restart" type="button" onclick="handleHeaderRestartClick()" title="Remettre le calendrier à zéro"
+                        class="px-2 py-2 rounded-xl bg-pineCard/95 border border-xmasGold/30 hover:border-xmasRuby/70 font-mono text-[10px] font-extrabold text-slate-200 hover:text-rose-200 flex items-center gap-1 transition cursor-pointer hide-in-capture">
+                        <svg class="w-3.5 h-3.5 text-xmasGoldBright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M3 3v5h5"></path>
+                        </svg>
+                        <span id="header-restart-label">Restart</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tableau de Progression Sauvegardé -->
+            <div class="mt-2 p-2.5 rounded-2xl bg-pineCard/95 border border-xmasGold/30 shadow-lg">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-300">
+                        PROGRESSION DÉCEMBRE
+                    </span>
+                    <span class="font-mono text-[11px] font-extrabold text-xmasGoldBright">
+                        <strong id="opened-count" class="text-xs">0</strong> / 24 • <span id="progress-pct">0%</span>
+                    </span>
+                </div>
+
+                <!-- Barre de Progression -->
+                <div class="w-full h-2 bg-black/55 rounded-full overflow-hidden border border-white/10 mb-2">
+                    <div id="progress-bar"
+                        class="h-full bg-gradient-to-r from-xmasCrimson via-xmasGold to-xmasEmerald rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.55)]"
+                        style="width: 0%"></div>
+                </div>
+
+                <!-- Compteurs par Difficulté -->
+                <div class="flex items-center justify-between gap-1.5 font-mono text-[10px] font-bold">
+                    <div class="flex-1 py-1 px-2 rounded-lg bg-black/45 border border-emerald-500/30 flex items-center justify-between">
+                        <span class="text-emerald-300">🟢 Facile</span>
+                        <span id="stat-easy" class="text-white font-extrabold">0</span>
+                    </div>
+                    <div class="flex-1 py-1 px-2 rounded-lg bg-black/45 border border-amber-400/30 flex items-center justify-between">
+                        <span class="text-amber-300">🟡 Moyen</span>
+                        <span id="stat-medium" class="text-white font-extrabold">0</span>
+                    </div>
+                    <div class="flex-1 py-1 px-2 rounded-lg bg-black/45 border border-rose-500/30 flex items-center justify-between">
+                        <span class="text-rose-300">🔴 Hardcore</span>
+                        <span id="stat-hard" class="text-white font-extrabold">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Grille 4x6 des 24 Cases Cadeaux -->
+        <main class="relative z-10 flex-1 px-4 py-1 flex flex-col justify-center">
+            <div id="calendar-grid">
+                <!-- 24 Cases générées au chargement -->
+            </div>
+        </main>
+
+        <!-- Pied de page -->
+        <footer class="relative z-10 px-4 pt-1 pb-3 flex items-center justify-center hide-in-capture transition-opacity duration-200">
+            <span class="font-mono text-[10px] text-slate-400 text-center">
+                🎁 Ouvre une case • Tirage aléatoire + Script vidéo discret
+            </span>
+        </footer>
+
+        <!-- MODALE PLEIN ÉCRAN 9:16 D'OUVERTURE & DÉFI -->
+        <div id="mystery-overlay" class="absolute inset-0 z-40 hidden flex-col justify-between p-4 sm:p-5 bg-[#04100b]/95 backdrop-blur-xl">
+
+            <!-- Barre Supérieure Modale -->
+            <div class="flex items-center justify-between pt-0.5">
+                <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-extrabold text-xmasGoldBright">@tomXrun</span>
+                    <span class="text-slate-600">•</span>
+                    <span id="overlay-case-label" class="font-mono text-xs font-bold text-rose-200 uppercase">CASE #1</span>
+                </div>
+                <button id="btn-close-overlay" type="button" onclick="closeOverlay()"
+                    class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- PHASE 1 : ANIMATION PAQUET CADEAU 3D + ROULETTE DIFFICULTÉ -->
+            <div id="phase-box" class="my-auto flex flex-col items-center justify-center text-center px-2">
+                <p id="roulette-status" class="font-mono text-xs font-extrabold uppercase tracking-widest text-xmasGoldBright mb-6 animate-pulse">
+                    ✨ OUVERTURE DU CADEAU...
+                </p>
+
+                <!-- Paquet Cadeau 3D -->
+                <div id="gift-3d-wrapper" class="relative flex flex-col items-center animate-gift-shake">
+                    <!-- Couvercle & Nœud Doré -->
+                    <div id="gift-lid" class="relative z-20 w-52 h-11 rounded-2xl bg-gradient-to-r from-[#991b1b] via-[#e11d48] to-[#991b1b] border-2 border-xmasGoldBright shadow-[0_6px_16px_rgba(0,0,0,0.65)] flex items-center justify-center">
+                        <div class="absolute -top-4 flex items-center justify-center">
+                            <div class="w-6 h-4 rounded-full border-2 border-xmasGoldBright bg-xmasGold/35 -rotate-12 -mr-1"></div>
+                            <div class="w-4 h-4 rounded-full bg-xmasGoldBright border border-amber-700 z-10 shadow"></div>
+                            <div class="w-6 h-4 rounded-full border-2 border-xmasGoldBright bg-xmasGold/35 rotate-12 -ml-1"></div>
+                        </div>
+                        <div class="w-7 h-full bg-gradient-to-r from-xmasGold via-xmasGoldBright to-xmasGold"></div>
+                    </div>
+
+                    <!-- Base du Paquet -->
+                    <div id="mystery-box-visual"
+                        class="relative z-10 -mt-1 w-48 h-44 rounded-b-3xl bg-gradient-to-b from-[#991b1b] via-[#7f1d1d] to-[#450a0a] border-x-2 border-b-2 border-xmasGold/85 flex flex-col items-center justify-center overflow-hidden shadow-2xl">
+                        <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-7 bg-gradient-to-r from-xmasGold/90 via-xmasGoldBright to-xmasGold/90 opacity-95"></div>
+                        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-6 bg-gradient-to-b from-xmasGold/85 via-xmasGoldBright to-xmasGold/85 opacity-90"></div>
+
+                        <div class="relative z-20 px-4 py-2 rounded-2xl bg-[#06140e]/95 border-2 border-xmasGoldBright shadow-xl flex flex-col items-center">
+                            <span class="font-mono text-[10px] font-bold text-xmasGoldBright uppercase tracking-widest">CASE</span>
+                            <span id="box-case-number" class="font-athletic text-5xl text-white tracking-wider leading-none mt-0.5">
+                                #1
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Badge Roulette Difficulté -->
+                <div class="mt-6">
+                    <div id="box-rarity-pill"
+                        class="px-4 py-2 rounded-2xl font-mono text-xs font-extrabold uppercase tracking-wider bg-pineCard text-white border border-xmasGold/45 shadow-lg">
+                        🟢 FACILE
+                    </div>
+                </div>
+
+                <!-- Indicateurs de Rareté -->
+                <div class="flex items-center gap-2 mt-5">
+                    <span id="ind-easy" class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-pineCard text-slate-500 border border-white/5 transition-all">
+                        🟢 FACILE
+                    </span>
+                    <span id="ind-medium" class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-pineCard text-slate-500 border border-white/5 transition-all">
+                        🟡 MOYEN
+                    </span>
+                    <span id="ind-hard" class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-pineCard text-slate-500 border border-white/5 transition-all">
+                        🔴 HARDCORE
+                    </span>
+                </div>
+            </div>
+
+            <!-- PHASE 2 : CARTE DÉFI RÉVÉLÉE (ÉPURÉE POUR CAPTURE VIDÉO 9:16) -->
+            <div id="phase-card" class="my-auto hidden flex-col overflow-y-auto py-1">
+                <div id="revealed-card-body"
+                    class="rounded-3xl p-5 bg-gradient-to-b from-[#102c22] via-[#0b2019] to-[#06140e] border-2 border-xmasGold/60 shadow-[0_25px_65px_rgba(0,0,0,0.92)] relative overflow-hidden">
+                    
+                    <!-- Liseré Coloré Supérieur -->
+                    <div id="card-accent-bar" class="absolute top-0 inset-x-0 h-2 bg-xmasGold"></div>
+
+                    <!-- En-tête Carte : Numéro Case + Badge Difficulté -->
+                    <div class="flex items-center justify-between gap-2 mb-3 pt-1">
+                        <span id="card-day-pill" class="px-2.5 py-1 rounded-lg bg-xmasGold/15 border border-xmasGold/40 font-mono text-[10px] font-extrabold text-xmasGoldBright uppercase tracking-wide">
+                            CASE #1 • SEM. 1
+                        </span>
+                        <span id="card-diff-badge"
+                            class="px-3 py-1 rounded-xl font-mono text-xs font-extrabold uppercase tracking-wider border shrink-0">
+                            🟢 FACILE
+                        </span>
+                    </div>
+
+                    <!-- Créneau Neutre -->
+                    <div class="mb-3">
+                        <span id="card-timing-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 font-mono text-[10px] font-bold text-amber-200">
+                            ⏰ Créneau adapté
+                        </span>
+                    </div>
+
+                    <!-- Titre du Défi -->
+                    <h2 id="card-title" class="font-display font-black text-[22px] sm:text-[25px] text-white leading-[1.18] mb-3.5">
+                        5h30 Club Express
+                    </h2>
+
+                    <!-- Description Claire du Défi -->
+                    <div class="p-4 rounded-2xl bg-black/45 border border-xmasGold/20 mb-4">
+                        <p id="card-desc" class="text-[13px] sm:text-[14px] font-medium text-slate-100 leading-relaxed">
+                            30 minutes d'endurance ultra souple dès 5h30 du matin à la frontale avant de démarrer la journée.
+                        </p>
+                    </div>
+
+                    <!-- BOUTON PILULE DISCRET : Copie silencieusement Hook + Plans sans afficher de texte -->
+                    <div class="flex justify-center pt-0.5">
+                        <button id="btn-inline-copy" type="button" onclick="copyHookAndShots()"
+                            class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-xmasGold/20 border border-xmasGold/35 hover:border-xmasGold/70 font-mono text-[11px] font-bold text-xmasGoldBright tracking-wide flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+                            <span id="inline-copy-label">📋 Copier le script vidéo</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bouton de Validation -->
+            <div id="overlay-footer" class="hidden flex-col gap-2 pt-2 pb-0.5">
+                <button onclick="closeOverlay()" type="button"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-xmasGold via-xmasGoldBright to-xmasGold text-pineDeep font-display font-black text-sm sm:text-base uppercase tracking-wide flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(245,158,11,0.45)] hover:brightness-105 active:scale-95 transition cursor-pointer">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span>Valider & Fermer</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- BASE DE DÉFIS RUNNING (@tomXrun - 100 % CONFIDENTIEL & GÉNÉRIQUE) ---
+        // Jours 1 à 7 : Runs matinaux avant 6h00 & formats rapides
+        // Jours 8 à 15 : Golden Hour fin d'après-midi & illuminations de Noël
+        // Jours 16 à 23 : Sorties panoramiques & levers de soleil (matins libres / week-ends)
+        // Case #24 : Grand Final 'Le Sprint Magique du Réveillon (24 min)'
+        const CHALLENGES_POOL = {
+            easy: [
+                // SEMAINE 1 (Jours 1 à 7 : Avant 6h00 & Formats rapides)
+                {
+                    id: 'e_t1_1',
+                    tier: 1,
+                    timing: '⏰ Avant 6h00 • 5h30 Club',
+                    shortLabel: '5h30 Club',
+                    title: "5h30 Club Express (30 min)",
+                    desc: "Réveil matinal pour boucler 30 minutes d'endurance ultra souple à la frontale avant 6h00 du matin.",
+                    hookAndShots: "Hook : « Réveil à 5h25 du matin pour boucler 30 minutes de run avant 6h00... » — Plans à filmer : gros plan sur le réveil affichant 5h25, plan où tu allumes ta lampe frontale devant la porte dans le noir, plan POV de tes foulées sous les lampadaires vides et face caméra souriant à l'arrivée."
+                },
+                {
+                    id: 'e_t1_2',
+                    tier: 1,
+                    timing: '⏰ Matin ou Soirée • 25 min',
+                    shortLabel: 'Footing Café',
+                    title: "Footing Café 25 min & Brioche",
+                    desc: "25 minutes en Zone 2 relâchée dans le froid d'hiver avec récompense café ou brioche chaude à l'arrivée.",
+                    hookAndShots: "Hook : « Le meilleur prétexte pour sortir courir 25 minutes dans le froid en décembre... » — Plans à filmer : face caméra avant de sortir avec ta veste d'hiver, gros plan chrono lancé sur ta montre, plan latéral de ta foulée détendue et plan final avec ton café ou ta brioche."
+                },
+                {
+                    id: 'e_t1_3',
+                    tier: 1,
+                    timing: '⏰ Créneau libre • 30 min',
+                    shortLabel: 'Sans Montre',
+                    title: "Run Sans Regarder la Montre",
+                    desc: "30 minutes au ressenti pur : montre cachée sous la manche, interdit de vérifier ton allure avant la fin.",
+                    hookAndShots: "Hook : « 30 minutes de run sans regarder ma montre une seule fois : est-ce que j'ai deviné mon allure ? » — Plans à filmer : plan où tu glisses ta manche sur le cadran au départ, plan POV de tes appuis sur le bitume et gros plan sur ta réaction en découvrant le chrono final."
+                },
+                {
+                    id: 'e_t1_4',
+                    tier: 1,
+                    timing: '⏰ Avant 6h00 • 25 min',
+                    shortLabel: 'Cadence 180',
+                    title: "Focus Cadence Rapide (180 spm)",
+                    desc: "25 minutes dès 5h30 avec métronome ou playlist à 180 bpm pour travailler une foulée légère et dynamique.",
+                    hookAndShots: "Hook : « Comment rendre sa foulée plus légère en 25 minutes dès 5h30 du matin. » — Plans à filmer : gros plan écran montre sur la cadence à 180 pas/minute, plan serré sur tes pieds qui rebondissent vite au sol et débrief face caméra dans le calme du matin."
+                },
+                // SEMAINE 2 (Jours 8 à 15 : Golden Hour & Illuminations)
+                {
+                    id: 'e_t2_1',
+                    tier: 2,
+                    timing: '🌅 Fin d’après-midi • Golden Hour',
+                    shortLabel: 'Golden Hour',
+                    title: "Chasse à la Golden Hour d'Hiver",
+                    desc: "Pars en fin d'après-midi pour attraper la lumière dorée rasante sur 35 minutes en aisance respiratoire.",
+                    hookAndShots: "Hook : « Le meilleur créneau de l'hiver : courir 35 minutes pile pendant la Golden Hour. » — Plans à filmer : plan large du ciel orangé derrière ta silhouette qui court, plan bas sur tes chaussures dans la lumière dorée et selfie vidéo face au coucher du soleil."
+                },
+                {
+                    id: 'e_t2_2',
+                    tier: 2,
+                    timing: '🎄 Soirée • Illuminations',
+                    shortLabel: 'Illuminations',
+                    title: "Tour des Illuminations de Noël",
+                    desc: "Footing chill de 35 minutes à la nuit tombée pour noter les plus belles décorations lumineuses sur 10.",
+                    hookAndShots: "Hook : « Footing nocturne spécial illuminations de Noël : je note les meilleures décos sur 10 ! » — Plans à filmer : plan POV de tes foulées sous les guirlandes, plans rapides de 3 façades ou vitrines illuminées avec ta note à l'écran et plan face caméra devant un sapin décoré."
+                },
+                {
+                    id: 'e_t2_3',
+                    tier: 2,
+                    timing: '🎄 Soirée • 5 km',
+                    shortLabel: 'Playlist Noël',
+                    title: "Sortie 5 km Playlist Noël Imposée",
+                    desc: "5 kilomètres en endurance douce avec une playlist 100 % chants de Noël en lecture aléatoire.",
+                    hookAndShots: "Hook : « Courir 5 km avec une playlist 100 % Noël dans les oreilles : bonne ambiance garantie. » — Plans à filmer : gros plan écran téléphone sur la playlist de Noël, plan face caméra en mouvement avec le sourire et récap montre à l'arrivée."
+                },
+                {
+                    id: 'e_t2_4',
+                    tier: 2,
+                    timing: '🌅 Crépuscule • 40 min',
+                    shortLabel: 'Test Zone 2',
+                    title: "Footing Crépuscule & Test Blabla",
+                    desc: "40 minutes au crépuscule en enregistrant un vocal sans jamais être essoufflé pour valider ta vraie Zone 2.",
+                    hookAndShots: "Hook : « Si j'arrive à te parler sans m'essouffler au crépuscule, c'est que je suis dans la vraie Zone 2. » — Plans à filmer : plan face caméra en train de parler normalement en courant, gros plan sur ta fréquence cardiaque et plan large du ciel violet."
+                },
+                // SEMAINE 3 (Jours 16 à 23 : Matins libres / Week-ends & Levers de soleil)
+                {
+                    id: 'e_t3_1',
+                    tier: 3,
+                    timing: '☀️ Matin libre • Lever de soleil',
+                    shortLabel: 'Aube Rose',
+                    title: "Aube Rose sur les Hauteurs",
+                    desc: "Matinée libre pour décoller à l'aube vers un point haut et observer le ciel rose embraser l'horizon.",
+                    hookAndShots: "Hook : « Matinée libre : footing magique face à l'aube rose sur les hauteurs. » — Plans à filmer : plan large du ciel rose et doré au lever du soleil, buée de ta respiration dans l'air froid et plan POV de tes foulées face au panorama."
+                },
+                {
+                    id: 'e_t3_2',
+                    tier: 3,
+                    timing: '🎄 Week-end • 40 min',
+                    shortLabel: 'Bonnet Noël',
+                    title: "Run Bonnet de Noël & Sourires (40 min)",
+                    desc: "40 minutes à allure cool avec un bonnet de Noël sur la tête en comptant les sourires croisés.",
+                    hookAndShots: "Hook : « Courir 40 minutes avec un bonnet de Noël sur la tête : combien de gens vont me sourire ? » — Plans à filmer : gros plan où tu enfiles le bonnet de Noël, plans en mouvement sur un parcours animé et compteur de sourires affiché à l'écran."
+                },
+                {
+                    id: 'e_t3_3',
+                    tier: 3,
+                    timing: '🎄 Fin de mois • 35 min',
+                    shortLabel: 'Veille Noël',
+                    title: "Footing Léger de Veille de Fête (35 min)",
+                    desc: "Sortie ultra souple de 35 minutes pour garder les jambes légères et fraîches avant le grand final.",
+                    hookAndShots: "Hook : « Dernier footing tranquille de 35 minutes pour garder les jambes fraîches avant le Réveillon. » — Plans à filmer : plan POV relâché sur chemin calme, gros plan sur l'allure douce sur la montre et face caméra détendu."
+                }
+            ],
+            medium: [
+                // SEMAINE 1 (Jours 1 à 7 : Avant 6h00 & Formats rapides)
+                {
+                    id: 'm_t1_1',
+                    tier: 1,
+                    timing: '⏰ Avant 6h00 • Frontale',
+                    shortLabel: 'Frontale 5h30',
+                    title: "Réveil Frontale & Lampadaires (35 min)",
+                    desc: "Départ à 5h30 à la frontale : accélère d'un lampadaire à l'autre sur 6 km dans le calme de la nuit.",
+                    hookAndShots: "Hook : « 5h30 du matin, lampe frontale allumée : séance fartlek lampadaires dans le calme complet. » — Plans à filmer : gros plan de la frontale qui s'allume dans l'obscurité, plan fixe où tu passes vite sous un lampadaire et face caméra essoufflé avant 6h15."
+                },
+                {
+                    id: 'm_t1_2',
+                    tier: 1,
+                    timing: '⏰ Créneau rapide • 35 min',
+                    shortLabel: 'Pyramide 1-2-3',
+                    title: "Pyramide Express 1-2-3-2-1 min",
+                    desc: "12 min d'échauffement puis 1', 2', 3', 2', 1' à allure 10 km (1 min trot entre chaque) bouclés en 35 min.",
+                    hookAndShots: "Hook : « La séance pyramide express de 35 minutes qui passe crème même sur un créneau serré. » — Plans à filmer : bip de départ de la montre, plan de tes foulées rapides sur le bloc de 3 minutes et tableau récapitulatif des allures."
+                },
+                {
+                    id: 'm_t1_3',
+                    tier: 1,
+                    timing: '⏰ Soirée • 35 min',
+                    shortLabel: 'Côtes Courtes',
+                    title: "Côtes Dynamiques (6 x 45 sec)",
+                    desc: "6 montées explosives de 45 sec sur une bosse éclairée à la nuit tombée, récupération en redescendant.",
+                    hookAndShots: "Hook : « 6 côtes de 45 secondes à la nuit tombée pour forger des jambes solides cet hiver. » — Plans à filmer : plan en contre-plongée montrant la pente, gros plan sur l'action des bras dans la montée et débrief mains sur les genoux en haut."
+                },
+                {
+                    id: 'm_t1_4',
+                    tier: 1,
+                    timing: '⏰ Avant 6h00 • 5 km',
+                    shortLabel: 'Run & Pompes',
+                    title: "5 km Réveil & Pompes (Avant 6h00)",
+                    desc: "Toutes les 5 minutes de course matinale, stoppe net et enchaîne 15 pompes strictes avant de repartir.",
+                    hookAndShots: "Hook : « Réveil musculaire express avant 6h00 : 5 km et 15 pompes toutes les 5 minutes. » — Plans à filmer : vibration de la montre à 5 minutes, plan au sol en train de faire les pompes dans le froid et reprise immédiate en courant."
+                },
+                // SEMAINE 2 (Jours 8 à 15 : Golden Hour & Illuminations)
+                {
+                    id: 'm_t2_1',
+                    tier: 2,
+                    timing: '🌅 Fin d’après-midi • Golden Hour',
+                    shortLabel: 'Split Sunset',
+                    title: "Split Négatif Crépusculaire (8 km)",
+                    desc: "Pars en fin d'après-midi : 5 km calmes sous le coucher du soleil puis 3 derniers km rapides de nuit.",
+                    hookAndShots: "Hook : « Partir au coucher du soleil et finir à bloc à la nuit tombée : 8 km en split négatif. » — Plans à filmer : plan large lumineux au km 2, gros plan montre au km 5 quand tu accélères et sprint final sous les lampadaires."
+                },
+                {
+                    id: 'm_t2_2',
+                    tier: 2,
+                    timing: '🎄 Soirée • Illuminations',
+                    shortLabel: 'Fartlek Vitrines',
+                    title: "Fartlek des Vitrines de Noël (7 km)",
+                    desc: "Au fil des rues décorées, accélère fort dès que tu croises une vitrine illuminée jusqu'au carrefour suivant.",
+                    hookAndShots: "Hook : « Dès que je croise une vitrine de Noël illuminée, je dois accélérer jusqu'au bout de l'allée ! » — Plans à filmer : plan POV quand une vitrine décorée apparaît, accélération soudaine devant les lumières et plan essoufflé face caméra."
+                },
+                {
+                    id: 'm_t2_3',
+                    tier: 2,
+                    timing: '🌅 Fin d’après-midi • 40 min',
+                    shortLabel: 'Tempo 20 min',
+                    title: "Tempo 20 min au Crépuscule",
+                    desc: "15 min d'échauffement puis 20 min soutenues à allure semi-marathon face aux dernières lueurs du jour.",
+                    hookAndShots: "Hook : « 20 minutes au tempo pendant que le ciel passe de l'orange au violet. » — Plans à filmer : plan latéral sur ta foulée fluide et régulière, gros plan sur l'allure stabilisée sur la montre et plan large du crépuscule."
+                },
+                {
+                    id: 'm_t2_4',
+                    tier: 2,
+                    timing: '🌅 Fin d’après-midi • 45 min',
+                    shortLabel: '4x1000m 10k',
+                    title: "4 x 1000 m Allure 10 km au Coucher du Soleil",
+                    desc: "15 min d'échauffement puis 4 x 1000 m à ton allure cible 10 km (1 min 30 récup) sous les couleurs du soir.",
+                    hookAndShots: "Hook : « La séance référence 4 x 1000 m en fin d'après-midi pour préparer le prochain 10 km. » — Plans à filmer : passage rapide devant la caméra posée au sol, gros plan chrono sur un 1000 m bouclé et débrief à chaud."
+                },
+                // SEMAINE 3 (Jours 16 à 23 : Matins libres / Week-ends & Levers de soleil)
+                {
+                    id: 'm_t3_1',
+                    tier: 3,
+                    timing: '☀️ Matin libre • Lever de soleil',
+                    shortLabel: 'Lever Soleil',
+                    title: "Séance Seuil face au Lever du Soleil",
+                    desc: "Matinée libre pour partir à l'aube : 15 min cool + 3 x 6 min au seuil face au lever du soleil d'hiver.",
+                    hookAndShots: "Hook : « Matinée libre : séance seuil magique face au lever du soleil d'hiver. » — Plans à filmer : plan large du soleil qui apparaît à l'horizon, plan latéral en plein effort dans la lumière dorée et récap montre."
+                },
+                {
+                    id: 'm_t3_2',
+                    tier: 3,
+                    timing: '🔦 Soirée Week-end • 9 km',
+                    shortLabel: 'Parcours Nuit',
+                    title: "Parcours Nocturne (Escaliers & Relances)",
+                    desc: "9 km rythmés de nuit en enchaînant sentiers, passerelles, escaliers et relances à la frontale.",
+                    hookAndShots: "Hook : « Mode parcours nocturne avec la frontale : escaliers, relances et zéro monotonie. » — Plans à filmer : faisceau de la frontale dans les escaliers, appuis dynamiques sur les relances et sourire face caméra à l'arrivée."
+                },
+                {
+                    id: 'm_t3_3',
+                    tier: 3,
+                    timing: '☀️ Matin libre • 10 km',
+                    shortLabel: '10 km Seuil',
+                    title: "10 km Allure Seuil Matinal",
+                    desc: "En matinée libre, boucle 10 km dont 6 km soutenus au seuil sur un parcours dégagé.",
+                    hookAndShots: "Hook : « 10 km avec 6 km au seuil en plein matin d'hiver : le genre de séance qui met en confiance. » — Plans à filmer : plan large du décor matinal dégagé, gros plan montre sur l'allure seuil et bilan final."
+                }
+            ],
+            hard: [
+                // SEMAINE 1 (Jours 1 à 7 : Avant 6h00 & Formats rapides haute intensité)
+                {
+                    id: 'h_t1_1',
+                    tier: 1,
+                    timing: '⏰ Avant 6h00 ou Soirée • 25 min',
+                    shortLabel: '1 km à Bloc',
+                    title: "1 km à Bloc Chrono (Record Absolu)",
+                    desc: "15 min d'échauffement + lignes droites, puis tente ton record absolu sur 1000 m sec !",
+                    hookAndShots: "Hook : « Quel chrono je peux sortir sur 1 km à fond en plein mois de décembre ? » — Plans à filmer : regard concentré sur la ligne de départ, plan très rapide de ta foulée à bloc à mi-parcours et gros plan sur le chrono final à bout de souffle."
+                },
+                {
+                    id: 'h_t1_2',
+                    tier: 1,
+                    timing: '⏰ Avant 6h00 • 5h30 Club',
+                    shortLabel: '30/30 5h30',
+                    title: "30/30 Explosif dès 5h30 du Matin",
+                    desc: "Réveil 5h25 : 12 min d'échauffement + 2 séries de 8 x (30 sec vite / 30 sec lent) bouclées avant 6h15.",
+                    hookAndShots: "Hook : « Pendant que tout le monde dort à 5h45, j'enchaîne 16 fractions de 30/30 dans le froid. » — Plans à filmer : heure affichée sur la montre avant 6h00, accélération franche dans la nuit et buée de respiration après la dernière série."
+                },
+                {
+                    id: 'h_t1_3',
+                    tier: 1,
+                    timing: '⏰ Soirée • 35 min',
+                    shortLabel: '15m Escaliers',
+                    title: "Défi Escaliers 15 min Non-Stop",
+                    desc: "15 min d'échauffement puis 15 minutes de montées d'escaliers non-stop à haute intensité.",
+                    hookAndShots: "Hook : « 15 minutes d'escaliers non-stop : cardio au maximum en 30 minutes chrono. » — Plans à filmer : plan de bas en haut montrant l'escalier, gros plan sur les appuis rapides marche par marche et fréquence cardiaque max sur la montre."
+                },
+                // SEMAINE 2 (Jours 8 à 15 : Golden Hour & Progressif)
+                {
+                    id: 'h_t2_1',
+                    tier: 2,
+                    timing: '🌅 Fin d’après-midi • Golden Hour',
+                    shortLabel: '5 km Progressif',
+                    title: "5 km Progressif au Coucher du Soleil",
+                    desc: "Pars en fin d'après-midi et accélère de 10 à 15 sec/km à chaque kilomètre jusqu'au sprint final.",
+                    hookAndShots: "Hook : « 5 km en accélérant à chaque kilomètre au coucher du soleil : le dernier est terrible. » — Plans à filmer : splits kilométriques de plus en plus rapides sur la montre, sprint final sous le ciel violet et débrief face caméra."
+                },
+                {
+                    id: 'h_t2_2',
+                    tier: 2,
+                    timing: '🌅 Fin d’après-midi • 40 min',
+                    shortLabel: 'Défi du Dé',
+                    title: "Le Défi du Dé au Coucher du Soleil (1 à 6 km)",
+                    desc: "Lance un dé avant de partir : le chiffre tiré (1 à 6) = le nombre de km à tenir à allure 5 km !",
+                    hookAndShots: "Hook : « C'est un lancer de dé qui décide de la distance de ma séance au coucher du soleil... » — Plans à filmer : gros plan du lancer de dé dans ta main, plan de course engagée sous le ciel doré et réaction à l'arrivée."
+                },
+                {
+                    id: 'h_t2_3',
+                    tier: 2,
+                    timing: '⏰ Soirée • 40 min',
+                    shortLabel: 'Pyramide VMA',
+                    title: "Pyramide Infernale 400-800-1200-800-400",
+                    desc: "Séance haute intensité à la nuit tombée avec 1 min 15 de trot entre chaque fraction.",
+                    hookAndShots: "Hook : « La pyramide VMA nocturne qui brûle les cuisses du début à la fin. » — Plans à filmer : départ explosif sur le 400 m, passage rapide sur le 1200 m et face caméra essoufflé à la fin."
+                },
+                // SEMAINE 3 (Jours 16 à 23 : Matins libres / Week-ends & Levers de soleil)
+                {
+                    id: 'h_t3_1',
+                    tier: 3,
+                    timing: '☀️ Matin libre • Lever de soleil',
+                    shortLabel: 'Longue 14 km',
+                    title: "Sortie Longue Hivernale 12-14 km (Aube)",
+                    desc: "Matinée libre pour partir à l'aube sur 12 à 14 km magiques sous le lever du soleil d'hiver.",
+                    hookAndShots: "Hook : « Lever de soleil + 14 km dans le froid : la plus belle sortie longue du mois. » — Plans à filmer : plan large du soleil qui se lève, plan POV de tes foulées sur chemin givré et total kilomètres sur la montre."
+                },
+                {
+                    id: 'h_t3_2',
+                    tier: 3,
+                    timing: '☀️ Matin libre • 45 min',
+                    shortLabel: 'Pyramide Inv.',
+                    title: "Pyramide Inversée 5'-4'-3'-2'-1' à l'Aube",
+                    desc: "Attaque fort dès le premier bloc de 5 min au lever du soleil et descends jusqu'à un 1 min à bloc.",
+                    hookAndShots: "Hook : « La pyramide inversée au lever du soleil : on commence par le bloc le plus dur de 5 minutes. » — Plans à filmer : départ rapide dès le premier bloc, lumière dorée du matin sur la foulée et sprint final sur la dernière minute."
+                },
+                {
+                    id: 'h_t3_3',
+                    tier: 3,
+                    timing: '☀️ + 🌅 Matin + Soir',
+                    shortLabel: 'Double Soleil',
+                    title: "Double Journée : Lever + Coucher de Soleil",
+                    desc: "5 km au lever du soleil + 5 km au coucher du soleil le même jour sous les deux plus belles lumières.",
+                    hookAndShots: "Hook : « Courir au lever ET au coucher du soleil le même jour : double dose de magie hivernale. » — Plans à filmer : plan lumineux du matin avec l'heure à l'écran, cut transition vers le ciel rose du soir et total 10 km sur la montre."
+                }
+            ],
+            // GRAND FINAL CASE #24 (100 % CONFIDENTIEL & GÉNÉRIQUE)
+            finale24: {
+                id: 'finale_24_reveillon',
+                tier: 4,
+                timing: '🎄 24 Décembre • Aube ou Illuminations',
+                shortLabel: '⭐ Final 24',
+                title: "Le Sprint Magique du Réveillon (24 min)",
+                desc: "24 minutes plaisir à l'aube ou sous les illuminations avec ton bonnet de Noël, format court et symbolique pour clôturer le calendrier en beauté avec chocolat chaud à l'arrivée !",
+                hookAndShots: "Hook : « 24 décembre, dernier défi du calendrier de l'Avent running : 24 minutes de run magique de Noël ! » — Plans à filmer : face caméra avec ton bonnet de Noël au départ, plan POV de tes foulées à l'aube ou sous les illuminations, gros plan montre arrêtée à 24:00 pile et toast final avec ton chocolat chaud."
+            }
+        };
+
+        const DIFFICULTY_META = {
+            easy: {
+                key: 'easy',
+                label: '🟢 FACILE',
+                shortBadge: '🟢',
+                auraClass: 'aura-easy',
+                doorClass: 'gift-opened-easy',
+                pillClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/60',
+                badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+                accentBg: 'bg-gradient-to-r from-emerald-500 via-xmasGold to-emerald-400',
+                confettiColors: ['#10b981', '#f59e0b', '#ffffff']
+            },
+            medium: {
+                key: 'medium',
+                label: '🟡 MOYEN',
+                shortBadge: '🟡',
+                auraClass: 'aura-medium',
+                doorClass: 'gift-opened-medium',
+                pillClass: 'bg-amber-400/25 text-amber-200 border-amber-400/70',
+                badgeClass: 'bg-amber-400/20 text-amber-200 border-amber-400/60',
+                accentBg: 'bg-gradient-to-r from-amber-500 via-xmasGoldBright to-amber-400',
+                confettiColors: ['#f59e0b', '#fcd34d', '#ffffff']
+            },
+            hard: {
+                key: 'hard',
+                label: '🔴 HARDCORE',
+                shortBadge: '🔴',
+                auraClass: 'aura-hard',
+                doorClass: 'gift-opened-hard',
+                pillClass: 'bg-rose-500/25 text-rose-200 border-rose-400/70',
+                badgeClass: 'bg-rose-500/20 text-rose-200 border-rose-400/60',
+                accentBg: 'bg-gradient-to-r from-xmasCrimson via-xmasGold to-xmasRuby',
+                confettiColors: ['#e11d48', '#f59e0b', '#ffffff']
+            }
+        };
+
+        function getDayTierInfo(day) {
+            if (day === 24) return { tier: 4, label: '⭐ FINAL 24 • RÉVEILLON' };
+            if (day <= 7) return { tier: 1, label: 'SEM. 1 • LANCEMENT' };
+            if (day <= 15) return { tier: 2, label: 'SEM. 2 • GOLDEN HOUR' };
+            return { tier: 3, label: 'SEM. 3 • MAGIE D\'HIVER' };
+        }
+
+        // --- PERSISTANCE LOCALE (localStorage) ---
+        const STORAGE_KEY = 'tomxrun_advent_noel_v6';
+        let state = {
+            openedDoors: {},
+            usedChallengeIds: [],
+            soundEnabled: true
+        };
+
+        let isAnimating = false;
+        let isCaptureMode = false;
+        let currentHookAndShotsText = '';
+        let headerRestartTimer = null;
+        let toastTimer = null;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        state.openedDoors = parsed.openedDoors && typeof parsed.openedDoors === 'object' ? parsed.openedDoors : {};
+                        state.usedChallengeIds = Array.isArray(parsed.usedChallengeIds) ? parsed.usedChallengeIds : [];
+                        state.soundEnabled = parsed.soundEnabled !== false;
+                    }
+                }
+            } catch (e) {
+                state = { openedDoors: {}, usedChallengeIds: [], soundEnabled: true };
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-banner');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // --- CANVAS FLOCONS DE NEIGE + CONFETTIS ---
+        let confettiParticles = [];
+
+        function initFxCanvas() {
+            const canvas = document.getElementById('fx-canvas');
+            const frame = document.getElementById('app-frame');
+            if (!canvas || !frame) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = frame.clientWidth || 430;
+                canvas.height = frame.clientHeight || 820;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const flakes = Array.from({ length: 42 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.2 + 0.8,
+                speedY: Math.random() * 0.6 + 0.25,
+                speedX: (Math.random() - 0.5) * 0.35,
+                alpha: Math.random() * 0.5 + 0.25
+            }));
+
+            function renderLoop() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY;
+                    f.x += f.speedX;
+                    if (f.y > canvas.height) {
+                        f.y = -5;
+                        f.x = Math.random() * canvas.width;
+                    }
+                    if (f.x > canvas.width) f.x = 0;
+                    if (f.x < 0) f.x = canvas.width;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                    ctx.fill();
+                }
+
+                for (let j = confettiParticles.length - 1; j >= 0; j--) {
+                    const p = confettiParticles[j];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.22;
+                    p.rot += p.vRot;
+                    p.life -= 0.015;
+
+                    if (p.life <= 0) {
+                        confettiParticles.splice(j, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(renderLoop);
+            }
+            renderLoop();
+        }
+
+        function spawnConfettiBurst(colors, count) {
+            const canvas = document.getElementById('fx-canvas');
+            const cx = (canvas ? canvas.width : 420) / 2;
+            const cy = (canvas ? canvas.height : 800) * 0.48;
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 7 + 2.5;
+                confettiParticles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 3.5,
+                    w: Math.random() * 7 + 4,
+                    h: Math.random() * 4 + 3,
+                    rot: Math.random() * Math.PI,
+                    vRot: (Math.random() - 0.5) * 0.25,
+                    color: colors[i % colors.length],
+                    life: 1.0
+                });
+            }
+        }
+
+        // --- GUIRLANDE LUMINEUSE ---
+        function initFairyLights() {
+            const bar = document.getElementById('fairy-lights-bar');
+            if (!bar) return;
+            const colors = ['#f59e0b', '#e11d48', '#10b981', '#fcd34d', '#fb7185', '#34d399'];
+            let html = '';
+            for (let i = 0; i < 14; i++) {
+                const c = colors[i % colors.length];
+                const delay = (i * 0.2).toFixed(2);
+                html += `<span class="fairy-bulb w-2 h-2 rounded-full inline-block" style="background:${c}; box-shadow: 0 0 8px ${c}; animation-delay:${delay}s;"></span>`;
+            }
+            bar.innerHTML = html;
+        }
+
+        // --- EFFETS SONORES WEB AUDIO API (GRELOTS & FANFARE) ---
+        let audioCtx = null;
+
+        function ensureAudioContext() {
+            if (!state.soundEnabled) return null;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function playSleighTick(stepIndex) {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                const freq = 640 + (stepIndex % 5) * 90;
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.06);
+
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.075);
+            } catch (e) {}
+        }
+
+        function playChristmasRevealChime() {
+            const ctx = ensureAudioContext();
+            if (!ctx) return;
+            try {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const now = ctx.currentTime + idx * 0.065;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                });
+            } catch (e) {}
+        }
+
+        // --- CONTRÔLES SON & CAPTURE 9:16 ---
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateSoundUI();
+            if (state.soundEnabled) playSleighTick(2);
+        }
+
+        function updateSoundUI() {
+            const onIcon = document.getElementById('svg-sound-on');
+            const offIcon = document.getElementById('svg-sound-off');
+            if (!onIcon || !offIcon) return;
+            if (state.soundEnabled) {
+                onIcon.classList.remove('hidden');
+                offIcon.classList.add('hidden');
+            } else {
+                onIcon.classList.add('hidden');
+                offIcon.classList.remove('hidden');
+            }
+        }
+
+        function toggleCaptureMode() {
+            isCaptureMode = !isCaptureMode;
+            const frame = document.getElementById('app-frame');
+            const dot = document.getElementById('rec-dot');
+            const label = document.getElementById('capture-label');
+            if (isCaptureMode) {
+                frame.classList.add('capture-mode-active');
+                dot.classList.add('animate-ping');
+                label.textContent = 'REC';
+            } else {
+                frame.classList.remove('capture-mode-active');
+                dot.classList.remove('animate-ping');
+                label.textContent = '9:16';
+            }
+        }
+
+        // --- RENDU DE LA GRILLE 4x6 & PROGRESSION ---
+        function renderGridAndProgress() {
+            const grid = document.getElementById('calendar-grid');
+            if (!grid) return;
+
+            let html = '';
+            let easyCount = 0;
+            let mediumCount = 0;
+            let hardCount = 0;
+            let openedTotal = 0;
+
+            for (let day = 1; day <= 24; day++) {
+                const entry = state.openedDoors[String(day)];
+                if (entry && entry.challenge && DIFFICULTY_META[entry.difficulty]) {
+                    openedTotal++;
+                    if (entry.difficulty === 'easy') easyCount++;
+                    if (entry.difficulty === 'medium') mediumCount++;
+                    if (entry.difficulty === 'hard') hardCount++;
+
+                    const meta = DIFFICULTY_META[entry.difficulty];
+                    const shortTitle = entry.challenge.shortLabel || entry.challenge.title.split(' ').slice(0, 2).join(' ');
+
+                    html += `
+                        <button type="button" onclick="handleDoorClick(${day})"
+                            class="gift-tile ${meta.doorClass} ${day === 24 ? 'gift-tile-day24' : ''} text-center justify-between">
+                            <div class="w-full flex items-center justify-between px-0.5">
+                                <span class="font-mono text-[10px] font-extrabold ${day === 24 ? 'text-xmasGoldBright' : 'text-white/85'}">#${day}</span>
+                                <span class="text-xs leading-none">${day === 24 ? '⭐' : meta.shortBadge}</span>
+                            </div>
+                            <span class="font-sans text-[10px] font-extrabold text-white leading-tight line-clamp-2 px-0.5 my-auto">
+                                ${shortTitle}
+                            </span>
+                            <span class="font-mono text-[9px] font-bold text-xmasGoldBright leading-none">✓</span>
+                        </button>
+                    `;
+                } else {
+                    const isRuby = (day % 3 === 1 || day % 5 === 0);
+                    const isDay24 = (day === 24);
+                    html += `
+                        <button type="button" onclick="handleDoorClick(${day})"
+                            class="gift-tile gift-tile-closed ${isRuby ? 'gift-ruby' : ''} ${isDay24 ? 'gift-tile-day24' : ''}">
+                            <span class="snow-cap"></span>
+                            <span class="relative z-10 font-athletic text-[25px] ${isDay24 ? 'text-xmasGoldBright' : 'text-white'} tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] leading-none">
+                                ${day}
+                            </span>
+                            <span class="relative z-10 font-mono text-[8px] font-extrabold ${isDay24 ? 'text-xmasGoldBright tracking-tight mt-0.5' : 'text-[10px] mt-0.5 opacity-95'}">
+                                ${isDay24 ? '⭐ FINAL 24' : '🎁'}
+                            </span>
+                        </button>
+                    `;
+                }
+            }
+
+            grid.innerHTML = html;
+
+            const pct = Math.round((openedTotal / 24) * 100);
+            document.getElementById('opened-count').textContent = String(openedTotal);
+            document.getElementById('progress-pct').textContent = `${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('stat-easy').textContent = String(easyCount);
+            document.getElementById('stat-medium').textContent = String(mediumCount);
+            document.getElementById('stat-hard').textContent = String(hardCount);
+        }
+
+        // --- TIRAGE ALÉATOIRE DIFFICULTÉ & DÉFI PAR PALIER CHRONOLOGIQUE ---
+        function drawRandomDifficultyAndChallenge(day) {
+            const diffs = ['easy', 'medium', 'hard'];
+            const chosenDiff = diffs[Math.floor(Math.random() * diffs.length)];
+
+            // Case #24 : Grand Final systématique
+            if (day === 24) {
+                return {
+                    difficulty: chosenDiff,
+                    challenge: CHALLENGES_POOL.finale24
+                };
+            }
+
+            const targetTier = getDayTierInfo(day).tier;
+            const pool = CHALLENGES_POOL[chosenDiff];
+
+            let tierMatches = pool.filter(c => c.tier === targetTier && !state.usedChallengeIds.includes(c.id));
+            if (tierMatches.length === 0) {
+                tierMatches = pool.filter(c => !state.usedChallengeIds.includes(c.id));
+            }
+            if (tierMatches.length === 0) {
+                const poolIds = pool.map(c => c.id);
+                state.usedChallengeIds = state.usedChallengeIds.filter(id => !poolIds.includes(id));
+                tierMatches = pool.filter(c => c.tier === targetTier);
+                if (tierMatches.length === 0) tierMatches = pool;
+            }
+
+            const chosenChallenge = tierMatches[Math.floor(Math.random() * tierMatches.length)];
+            state.usedChallengeIds.push(chosenChallenge.id);
+
+            return {
+                difficulty: chosenDiff,
+                challenge: chosenChallenge
+            };
+        }
+
+        // --- CLIC SUR UNE CASE ---
+        function handleDoorClick(day) {
+            if (isAnimating) return;
+
+            const existing = state.openedDoors[String(day)];
+            if (existing && existing.challenge) {
+                openModalWithCard(day, existing.difficulty, existing.challenge, false);
+                return;
+            }
+
+            startGiftUnboxingSequence(day);
+        }
+
+        function startGiftUnboxingSequence(day) {
+            isAnimating = true;
+            ensureAudioContext();
+
+            const drawn = drawRandomDifficultyAndChallenge(day);
+            const overlay = document.getElementById('mystery-overlay');
+            const phaseBox = document.getElementById('phase-box');
+            const phaseCard = document.getElementById('phase-card');
+            const footer = document.getElementById('overlay-footer');
+            const giftWrapper = document.getElementById('gift-3d-wrapper');
+            const giftLid = document.getElementById('gift-lid');
+            const boxVisual = document.getElementById('mystery-box-visual');
+            const pill = document.getElementById('box-rarity-pill');
+            const statusText = document.getElementById('roulette-status');
+
+            document.getElementById('overlay-case-label').textContent = day === 24 ? '⭐ CASE #24 • FINAL 24' : `CASE #${day}`;
+            document.getElementById('box-case-number').textContent = `#${day}`;
+            statusText.textContent = day === 24 ? '✨ OUVERTURE DU FINAL 24...' : '✨ TIRAGE DE LA DIFFICULTÉ...';
+
+            phaseBox.classList.remove('hidden');
+            phaseBox.classList.add('flex');
+            phaseCard.classList.add('hidden');
+            phaseCard.classList.remove('flex');
+            footer.classList.add('hidden');
+            footer.classList.remove('flex');
+
+            giftLid.classList.remove('animate-lid-fly');
+            giftWrapper.classList.add('animate-gift-shake');
+            boxVisual.classList.remove('aura-easy', 'aura-medium', 'aura-hard');
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+
+            const order = ['easy', 'medium', 'hard'];
+            let tick = 0;
+            const totalTicks = 17;
+            const intervalMs = 115;
+
+            const rouletteInterval = setInterval(() => {
+                tick++;
+                const currentKey = (tick === totalTicks) ? drawn.difficulty : order[tick % 3];
+                const meta = DIFFICULTY_META[currentKey];
+
+                pill.textContent = meta.label;
+                pill.className = `px-4 py-2 rounded-2xl font-mono text-xs font-extrabold uppercase tracking-wider border shadow-lg transition-all ${meta.pillClass}`;
+
+                boxVisual.classList.remove('aura-easy', 'aura-medium', 'aura-hard');
+                boxVisual.classList.add(meta.auraClass);
+
+                ['easy', 'medium', 'hard'].forEach(k => {
+                    const ind = document.getElementById(`ind-${k}`);
+                    if (ind) {
+                        if (k === currentKey) {
+                            ind.className = `px-2.5 py-1 rounded-lg font-mono text-[10px] font-extrabold border scale-105 transition-all ${DIFFICULTY_META[k].pillClass}`;
+                        } else {
+                            ind.className = 'px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold bg-pineCard text-slate-500 border border-white/5 transition-all';
+                        }
+                    }
+                });
+
+                playSleighTick(tick);
+
+                if (tick >= totalTicks) {
+                    clearInterval(rouletteInterval);
+                    triggerGiftClimaxReveal(day, drawn.difficulty, drawn.challenge);
+                }
+            }, intervalMs);
+        }
+
+        function triggerGiftClimaxReveal(day, difficulty, challenge) {
+            const giftLid = document.getElementById('gift-lid');
+            const giftWrapper = document.getElementById('gift-3d-wrapper');
+            const flashLayer = document.getElementById('flash-layer');
+            const appFrame = document.getElementById('app-frame');
+            const statusText = document.getElementById('roulette-status');
+
+            statusText.textContent = day === 24 ? '🌟 JOYEUX RÉVEILLON !' : '🎄 DÉFI DÉBLOQUÉ !';
+            giftWrapper.classList.remove('animate-gift-shake');
+            giftLid.classList.add('animate-lid-fly');
+
+            flashLayer.classList.remove('animate-gold-flash');
+            void flashLayer.offsetWidth;
+            flashLayer.classList.add('animate-gold-flash');
+
+            appFrame.classList.remove('animate-screen-shake');
+            void appFrame.offsetWidth;
+            appFrame.classList.add('animate-screen-shake');
+
+            playChristmasRevealChime();
+
+            const meta = DIFFICULTY_META[difficulty];
+            spawnConfettiBurst(
+                day === 24 ? ['#f59e0b', '#fcd34d', '#e11d48', '#10b981', '#ffffff'] : meta.confettiColors,
+                day === 24 ? 95 : 55
+            );
+
+            state.openedDoors[String(day)] = {
+                difficulty: difficulty,
+                challenge: challenge,
+                openedAt: new Date().toISOString()
+            };
+            saveState();
+            renderGridAndProgress();
+
+            setTimeout(() => {
+                openModalWithCard(day, difficulty, challenge, true);
+                isAnimating = false;
+            }, 340);
+        }
+
+        function openModalWithCard(day, difficulty, challenge, animateFlip) {
+            const overlay = document.getElementById('mystery-overlay');
+            const phaseBox = document.getElementById('phase-box');
+            const phaseCard = document.getElementById('phase-card');
+            const cardBody = document.getElementById('revealed-card-body');
+            const footer = document.getElementById('overlay-footer');
+
+            const meta = DIFFICULTY_META[difficulty] || DIFFICULTY_META.easy;
+            const tierInfo = getDayTierInfo(day);
+
+            document.getElementById('overlay-case-label').textContent = day === 24 ? '⭐ CASE #24 • FINAL 24' : `CASE #${day}`;
+            document.getElementById('card-day-pill').textContent = day === 24 ? '⭐ FINAL 24 • RÉVEILLON' : `CASE #${day} • ${tierInfo.label}`;
+            document.getElementById('card-timing-pill').textContent = challenge.timing || '⏰ Créneau adapté';
+
+            const badge = document.getElementById('card-diff-badge');
+            badge.textContent = meta.label;
+            badge.className = `px-3 py-1 rounded-xl font-mono text-xs font-extrabold uppercase tracking-wider border shrink-0 ${meta.badgeClass}`;
+
+            const accentBar = document.getElementById('card-accent-bar');
+            accentBar.className = day === 24
+                ? 'absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-xmasCrimson via-xmasGoldBright to-xmasEmerald'
+                : `absolute top-0 inset-x-0 h-2 ${meta.accentBg}`;
+
+            document.getElementById('card-title').textContent = challenge.title;
+            document.getElementById('card-desc').textContent = challenge.desc;
+
+            // Copie silencieuse en mémoire sans afficher de texte de script sur la carte
+            currentHookAndShotsText = challenge.hookAndShots || '';
+            document.getElementById('inline-copy-label').textContent = '📋 Copier le script vidéo';
+
+            phaseBox.classList.add('hidden');
+            phaseBox.classList.remove('flex');
+
+            phaseCard.classList.remove('hidden');
+            phaseCard.classList.add('flex');
+
+            footer.classList.remove('hidden');
+            footer.classList.add('flex');
+
+            if (animateFlip) {
+                cardBody.classList.remove('animate-card-reveal');
+                void cardBody.offsetWidth;
+                cardBody.classList.add('animate-card-reveal');
+            }
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeOverlay() {
+            if (isAnimating) return;
+            const overlay = document.getElementById('mystery-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        // --- COPIE SILENCIEUSE DU SCRIPT VIDÉO ---
+        function copyHookAndShots() {
+            if (!currentHookAndShotsText) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = currentHookAndShotsText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('inline-copy-label').textContent = '✓ Copié !';
+                showToast('Copié !');
+            } catch (e) {
+                document.getElementById('inline-copy-label').textContent = '✓ Copié !';
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // --- BOUTON RESTART SÉCURISÉ EN 2 CLICS ---
+        function handleHeaderRestartClick() {
+            if (isAnimating) return;
+            const btn = document.getElementById('btn-header-restart');
+            const label = document.getElementById('header-restart-label');
+
+            if (btn.dataset.ready === 'true') {
+                resetCalendarProgress();
+                btn.dataset.ready = 'false';
+                label.textContent = 'Restart';
+                btn.classList.remove('border-xmasRuby', 'bg-xmasCrimson/40', 'text-rose-200');
+                clearTimeout(headerRestartTimer);
+                showToast('Calendrier remis à zéro ✓');
+            } else {
+                btn.dataset.ready = 'true';
+                label.textContent = 'Sûr ?';
+                btn.classList.add('border-xmasRuby', 'bg-xmasCrimson/40', 'text-rose-200');
+                headerRestartTimer = setTimeout(() => {
+                    btn.dataset.ready = 'false';
+                    label.textContent = 'Restart';
+                    btn.classList.remove('border-xmasRuby', 'bg-xmasCrimson/40', 'text-rose-200');
+                }, 3000);
+            }
+        }
+
+        function resetCalendarProgress() {
+            state.openedDoors = {};
+            state.usedChallengeIds = [];
+            saveState();
+            renderGridAndProgress();
+            closeOverlay();
+        }
+
+        // --- INITIALISATION ---
+        function initApp() {
+            loadState();
+            renderGridAndProgress();
+            updateSoundUI();
+            initFxCanvas();
+            initFairyLights();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
